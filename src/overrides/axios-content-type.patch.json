@@ -1,0 +1,7 @@
+{
+  "index.ts": {
+    "action": "replace",
+    "oldString": "const contentType = response.headers['content-type']?.toLowerCase() || '';",
+    "content": "const contentType = String(response.headers['content-type'] ?? '').toLowerCase();"
+  }
+}
