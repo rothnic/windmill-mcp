@@ -32,15 +32,19 @@ git checkout -b feature/your-feature-name
 # 1. Install dependencies
 npm install
 
-# 2. Start local Windmill
+# 2. Generate the MCP server from the default remote spec
+env -u OPENAPI_SPEC_URL npm run generate
+
+# 3. Start local Windmill for runtime testing
 npm run docker:dev
-
-# 3. Generate the MCP server
-npm run generate
-
-# 4. In another terminal, run the MCP server
-npm run dev
 ```
+
+Default generation can run before or alongside Docker startup. After both are
+ready, run `npm run dev` with the
+[local runtime settings](docs/development/setup.md#2-running-the-mcp-server).
+To use the local instance's spec, wait for Windmill first. See
+[choosing the OpenAPI source](docs/development/setup.md#choosing-the-openapi-source)
+for both paths and how to verify the fetched source.
 
 ### Detailed Development Workflow
 

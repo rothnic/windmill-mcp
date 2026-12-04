@@ -18,8 +18,34 @@ cd windmill-mcp
 # Install dependencies
 npm install
 
-# Generate the MCP server
-npm run generate
+# Generate the MCP server from the default remote spec
+env -u OPENAPI_SPEC_URL npm run generate
+```
+
+### Choosing the OpenAPI Source
+
+With `OPENAPI_SPEC_URL` unset, generation fetches the remote primary at
+`https://app.windmill.dev/api/openapi.json`. This path can run before or
+alongside local Docker startup. Local runtime tests still need Windmill to be
+ready before invoking tools.
+
+To generate against the spec served by the local test instance, wait for
+Windmill and set the override for this generation run:
+
+```bash
+npm run docker:dev
+OPENAPI_SPEC_URL=http://localhost:8000/api/openapi.json npm run generate
+```
+
+Read the fetch log from that run. Match the initial `Source:` URL to the
+summary's `Source: primary`. If the primary request fails, the fetcher logs
+`Trying backup:` with the remote backup URL and reports `Source: backup` if that
+spec is cached. For a local-spec check, require the local URL and `Source: primary`
+before counting the run as local. Record the cached spec's SHA-256 alongside
+the source URL when comparing runs:
+
+```bash
+shasum -a 256 cache/openapi-spec.json
 ```
 
 ## Development Workflow
@@ -59,9 +85,10 @@ WINDMILL_BASE_URL=http://localhost:8000 \
 WINDMILL_API_TOKEN=test-super-secret \
 node src/runtime/index.js
 
-# Direct execution (bypass version management)
+# Direct execution of the generated build
 WINDMILL_BASE_URL=http://localhost:8000 \
-WINDMILL_API_TOKEN=test-super-secret \
+BEARER_TOKEN_BEARERAUTH=test-super-secret \
+API_KEY_COOKIEAUTH=test-super-secret \
 npm run dev
 ```
 
